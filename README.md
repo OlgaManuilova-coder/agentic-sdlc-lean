@@ -138,6 +138,7 @@ floating point puts 20.70 × 0.05 just below the half. In Claude Code:
 | Evidence | "document what you did" | Six required artefacts per change, checked by code, re-checked in CI on every push |
 
 Each control has a unit test that proves it **blocks**: `scripts/unit/framework.test.mjs`.
+The settings deny forced and destructive pushes and pushes to main wherever the flag or refspec sits (`--force` anywhere, `+ref`, `--mirror`, `--delete`/`-d`, `:ref`, `…:main`; `scripts/unit/push-deny.test.mjs`); every other push asks a human. A pattern list cannot see combined short flags (`-vf`) or global options before `push` (`git -C . push`); those still ask a human, and closing them needs a push-guard hook.
 
 ## Repository layout
 

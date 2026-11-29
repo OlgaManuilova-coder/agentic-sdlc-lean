@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Settings deny forced and destructive pushes and pushes to main wherever the flag or refspec sits, not only as the first argument.
+
 ## 1.0.0 — framework v1 (spec v1.1)
 - License: code moves from MIT to the **Apache License 2.0** (NOTICE attribution required by section 4(d)); documentation stays CC BY 4.0. Earlier versions remain available under MIT.
 - Operate stage (G7) with the sre-operator agent and `/sdlc-operate`.
