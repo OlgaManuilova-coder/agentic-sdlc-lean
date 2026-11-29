@@ -2,6 +2,7 @@
 
 ## Unreleased
 - Hooks fail closed: malformed, empty or non-object input, a non-string path or command, a hook crash, and a hook that cannot load (missing or moved library, syntax error in a hook or in `hook-io.mjs`) now block the call (exit 2) instead of allowing it. Hooks load their helpers with `import()` behind an inline exit-2 handler; `.claude/settings.json` runs each hook as `node <hook> || exit 2`.
+- Settings deny forced and destructive pushes (`--force`, `+ref`, `--mirror`, `--delete`, `:ref`, `--prune`) and pushes to main wherever the flag or refspec sits, not only as the first argument; the main rules no longer catch branch names that merely start with `main` (`maintenance`, `main-x`).
 
 ## 1.0.0 — framework v1 (spec v1.1)
 - License: code moves from MIT to the **Apache License 2.0** (NOTICE attribution required by section 4(d)); documentation stays CC BY 4.0. Earlier versions remain available under MIT.

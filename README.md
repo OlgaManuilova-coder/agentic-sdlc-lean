@@ -139,6 +139,7 @@ floating point puts 20.70 × 0.05 just below the half. In Claude Code:
 
 Each control has a unit test that proves it **blocks**: `scripts/unit/framework.test.mjs`.
 The hooks **fail closed**: a tool call they cannot read (malformed or non-object input, a path or command that is not a string), a hook crash, or a hook that cannot load (a library missing or moved, a syntax error in a hook or its helpers) blocks the call instead of letting it through. Each hook loads its helpers with `import()` behind an inline handler that exits 2, and `.claude/settings.json` runs every hook as `node <hook> || exit 2` (`scripts/unit/hook-input.test.mjs`).
+The settings deny forced and destructive pushes and pushes to main wherever the flag or refspec sits (`--force`/`-f`, `+ref`, `--mirror`, `--delete`/`-d`, `:ref`, `--prune`, `main`, `…:main`, `…heads/main`; `scripts/unit/push-deny.test.mjs`); every other push asks a human. Patterns anchor on the space before an option or refspec, so branch names that merely contain `main`, `+` or `--force` (`maintenance`, `main-x`, `c++-fix`) are not denied. Still over-blocked: a remote named `main`, `git push origin :` (push matching branches), and a branch whose name ends in `heads/main`. Not seen by a pattern list: combined short flags (`-vf`), global options before `push` (`git -C . push`), quoted or tab-separated arguments; those still ask a human, and closing them needs a push-guard hook.
 
 ## Repository layout
 
