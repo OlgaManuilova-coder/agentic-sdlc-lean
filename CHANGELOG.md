@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Hooks fail closed: malformed, empty or non-object input, a non-string path or command, and a hook crash now block the call (exit 2) instead of allowing it.
+
 ## 1.0.0 — framework v1 (spec v1.1)
 - License: code moves from MIT to the **Apache License 2.0** (NOTICE attribution required by section 4(d)); documentation stays CC BY 4.0. Earlier versions remain available under MIT.
 - Operate stage (G7) with the sre-operator agent and `/sdlc-operate`.

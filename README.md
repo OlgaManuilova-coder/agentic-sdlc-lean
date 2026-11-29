@@ -138,6 +138,7 @@ floating point puts 20.70 × 0.05 just below the half. In Claude Code:
 | Evidence | "document what you did" | Six required artefacts per change, checked by code, re-checked in CI on every push |
 
 Each control has a unit test that proves it **blocks**: `scripts/unit/framework.test.mjs`.
+The hooks **fail closed**: a tool call they cannot read (malformed or non-object input, a path or command that is not a string) or a hook crash blocks the call instead of letting it through (`scripts/unit/hook-input.test.mjs`).
 
 ## Repository layout
 

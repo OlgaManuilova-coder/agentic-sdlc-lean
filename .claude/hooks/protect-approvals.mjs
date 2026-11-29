@@ -28,7 +28,7 @@ export function decide(path, toolInput, root = projectRoot()) {
 
 if (process.argv[1]?.endsWith('protect-approvals.mjs')) {
   const input = readInput();
-  const reason = decide(targetPath(input.tool_input), input.tool_input || {});
+  const reason = decide(targetPath(input.tool_input), input.tool_input);
   if (reason) block(`BLOCKED (approval forgery): ${reason}`);
   process.exit(0);
 }

@@ -19,7 +19,7 @@ export function decide(path, toolInput) {
 
 if (process.argv[1]?.endsWith('protect-tests.mjs')) {
   const input = readInput();
-  const reason = decide(targetPath(input.tool_input), input.tool_input || {});
+  const reason = decide(targetPath(input.tool_input), input.tool_input);
   if (reason) block(`BLOCKED (test integrity): ${reason} Fix the code, not the test. If a test is genuinely wrong, say so in build.md for the reviewer and a human to decide.`);
   process.exit(0);
 }

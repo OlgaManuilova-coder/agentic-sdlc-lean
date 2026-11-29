@@ -8,7 +8,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { block, projectRoot, readInput, targetPath } from './hook-io.mjs';
+import { block, commandOf, projectRoot, readInput, targetPath } from './hook-io.mjs';
 import { SEAL_FILE, controlPaths, isControlPath } from '../../scripts/lib/integrity.mjs';
 
 const WRITE_OPS = /(^|[\s;&|(])(>>?|tee\b|sed\s+-i|perl\s+-[a-z]*i|cp\b|mv\b|rm\b|truncate\b|chmod\b|ln\b|dd\b|install\b|rsync\b|git\s+(checkout|restore|reset|stash|apply|am|rm|mv)\b|node\s+(-e|--eval|-p)\b|python3?\s+-c\b|npx\b|npm\s+run\s+control:seal|node\s+\S*control-seal)/;
@@ -34,7 +34,7 @@ if (process.argv[1]?.endsWith('protect-control-plane.mjs')) {
   const root = projectRoot();
   const policy = JSON.parse(readFileSync(join(root, 'sdlc.policy.json'), 'utf8'));
   const reason = input.tool_name === 'Bash'
-    ? decideCommand(input.tool_input?.command || '', policy)
+    ? decideCommand(commandOf(input.tool_input), policy)
     : decideWrite(targetPath(input.tool_input, root), policy);
   if (reason) block(`BLOCKED (control plane): ${reason}`);
   process.exit(0);
