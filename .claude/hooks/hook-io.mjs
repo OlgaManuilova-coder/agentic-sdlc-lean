@@ -1,13 +1,14 @@
 // Shared helpers for PreToolUse hooks. Contract: JSON on stdin; exit 0 = allow; exit 2 = block (stderr to the agent).
-// Hooks fail closed: input they cannot read, and any crash (exit 1, which Claude Code treats as allow), block the call.
+// Hooks fail closed: input they cannot read blocks the call. Each hook loads this file and its libraries with a
+// dynamic import() behind its own inline handler, so a missing or broken library and any crash also exit 2 (exit 1
+// would be a non-blocking error, i.e. allow); settings.json adds `|| exit 2` for failures no JavaScript can catch.
 import { readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-/** The tool call on stdin. Blocks unless it is a JSON object with a tool_input object; any later crash also blocks. */
+/** The tool call on stdin. Blocks unless it is a JSON object with a tool_input object. */
 export function readInput() {
-  process.on('uncaughtException', (e) => block(`BLOCKED (hook error): the hook failed (${e?.message || e}); the call is refused, not allowed.`));
   let input;
   try {
     input = JSON.parse(readFileSync(0, 'utf8'));

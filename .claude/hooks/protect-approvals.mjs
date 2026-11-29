@@ -5,9 +5,22 @@
 // Humans decide with `npm run approve` (denied to agents). Defence in depth: in CI, `npm run trust:check`
 // verifies against the protected base branch that every approval change was committed by a human.
 
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { block, newText, oldText, projectRoot, readInput, targetPath } from './hook-io.mjs';
+// Fail closed (installed before anything that can fail): when this file runs as the hook, ANY failure to load
+// hook-io or a library (missing, moved, syntax error) and any crash blocks the call with exit 2. Claude Code
+// treats exit 1 as a non-blocking error, i.e. it would let the call through.
+const MAIN = process.argv[1]?.endsWith('protect-approvals.mjs');
+const refuse = (e) => { process.stderr.write(`BLOCKED (hook error): protect-approvals failed (${e?.message || e}); the call is refused, not allowed.\n`); process.exit(2); };
+if (MAIN) { process.on('uncaughtException', refuse); process.on('unhandledRejection', refuse); }
+let m0, m1, m2;
+try {
+  [m0, m1, m2] = await Promise.all([import('node:fs'), import('node:path'), import('./hook-io.mjs')]);
+} catch (e) {
+  if (MAIN) refuse(e);
+  throw e;
+}
+const { existsSync, readFileSync } = m0;
+const { join } = m1;
+const { block, newText, oldText, projectRoot, readInput, targetPath } = m2;
 
 const FILLED = /^[ \t]*-[ \t]*(Approved-by|Digest|Expires|Scope):[ \t]*\S.*$/gm;
 const filled = (text) => (String(text).match(FILLED) || []).map((l) => l.trim()).sort().join('\n');
@@ -26,9 +39,13 @@ export function decide(path, toolInput, root = projectRoot()) {
   return null;
 }
 
-if (process.argv[1]?.endsWith('protect-approvals.mjs')) {
-  const input = readInput();
-  const reason = decide(targetPath(input.tool_input), input.tool_input);
-  if (reason) block(`BLOCKED (approval forgery): ${reason}`);
-  process.exit(0);
+if (MAIN) {
+  try {
+    const input = readInput();
+    const reason = decide(targetPath(input.tool_input), input.tool_input);
+    if (reason) block(`BLOCKED (approval forgery): ${reason}`);
+    process.exit(0);
+  } catch (e) {
+    refuse(e);
+  }
 }

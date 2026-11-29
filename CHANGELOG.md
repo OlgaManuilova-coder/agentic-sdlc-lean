@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Hooks fail closed: malformed, empty or non-object input, a non-string path or command, and a hook crash now block the call (exit 2) instead of allowing it.
+- Hooks fail closed: malformed, empty or non-object input, a non-string path or command, a hook crash, and a hook that cannot load (missing or moved library, syntax error in a hook or in `hook-io.mjs`) now block the call (exit 2) instead of allowing it. Hooks load their helpers with `import()` behind an inline exit-2 handler; `.claude/settings.json` runs each hook as `node <hook> || exit 2`.
 
 ## 1.0.0 — framework v1 (spec v1.1)
 - License: code moves from MIT to the **Apache License 2.0** (NOTICE attribution required by section 4(d)); documentation stays CC BY 4.0. Earlier versions remain available under MIT.
