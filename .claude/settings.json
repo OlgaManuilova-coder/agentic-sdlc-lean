@@ -63,19 +63,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/require-approved-design.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/require-approved-design.mjs\" || exit 2"
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-tests.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-tests.mjs\" || exit 2"
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-approvals.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-approvals.mjs\" || exit 2"
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-control-plane.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-control-plane.mjs\" || exit 2"
           }
         ]
       },
@@ -84,7 +84,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-control-plane.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-control-plane.mjs\" || exit 2"
           }
         ]
       }

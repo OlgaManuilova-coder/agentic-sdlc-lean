@@ -6,10 +6,23 @@
 // the authoritative check is the human seal verified by every gate run, which catches ANY path, including
 // ones this hook cannot see (another tool, an MCP server, a script).
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { block, projectRoot, readInput, targetPath } from './hook-io.mjs';
-import { SEAL_FILE, controlPaths, isControlPath } from '../../scripts/lib/integrity.mjs';
+// Fail closed (installed before anything that can fail): when this file runs as the hook, ANY failure to load
+// hook-io or a library (missing, moved, syntax error) and any crash blocks the call with exit 2. Claude Code
+// treats exit 1 as a non-blocking error, i.e. it would let the call through.
+const MAIN = process.argv[1]?.endsWith('protect-control-plane.mjs');
+const refuse = (e) => { process.stderr.write(`BLOCKED (hook error): protect-control-plane failed (${e?.message || e}); the call is refused, not allowed.\n`); process.exit(2); };
+if (MAIN) { process.on('uncaughtException', refuse); process.on('unhandledRejection', refuse); }
+let m0, m1, m2, m3;
+try {
+  [m0, m1, m2, m3] = await Promise.all([import('node:fs'), import('node:path'), import('./hook-io.mjs'), import('../../scripts/lib/integrity.mjs')]);
+} catch (e) {
+  if (MAIN) refuse(e);
+  throw e;
+}
+const { readFileSync } = m0;
+const { join } = m1;
+const { block, commandOf, projectRoot, readInput, targetPath } = m2;
+const { SEAL_FILE, controlPaths, isControlPath } = m3;
 
 const WRITE_OPS = /(^|[\s;&|(])(>>?|tee\b|sed\s+-i|perl\s+-[a-z]*i|cp\b|mv\b|rm\b|truncate\b|chmod\b|ln\b|dd\b|install\b|rsync\b|git\s+(checkout|restore|reset|stash|apply|am|rm|mv)\b|node\s+(-e|--eval|-p)\b|python3?\s+-c\b|npx\b|npm\s+run\s+control:seal|node\s+\S*control-seal)/;
 
@@ -29,13 +42,17 @@ export function decideCommand(command, policy) {
   return null;
 }
 
-if (process.argv[1]?.endsWith('protect-control-plane.mjs')) {
-  const input = readInput();
-  const root = projectRoot();
-  const policy = JSON.parse(readFileSync(join(root, 'sdlc.policy.json'), 'utf8'));
-  const reason = input.tool_name === 'Bash'
-    ? decideCommand(input.tool_input?.command || '', policy)
-    : decideWrite(targetPath(input.tool_input, root), policy);
-  if (reason) block(`BLOCKED (control plane): ${reason}`);
-  process.exit(0);
+if (MAIN) {
+  try {
+    const input = readInput();
+    const root = projectRoot();
+    const policy = JSON.parse(readFileSync(join(root, 'sdlc.policy.json'), 'utf8'));
+    const reason = input.tool_name === 'Bash'
+      ? decideCommand(commandOf(input.tool_input), policy)
+      : decideWrite(targetPath(input.tool_input, root), policy);
+    if (reason) block(`BLOCKED (control plane): ${reason}`);
+    process.exit(0);
+  } catch (e) {
+    refuse(e);
+  }
 }

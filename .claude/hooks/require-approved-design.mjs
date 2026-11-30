@@ -3,10 +3,23 @@
 // Blocks Write/Edit to app/src/** unless the current change (.sdlc/current-change) has passed G1 and G2,
 // which includes a human "Approved-by" on design.md.
 
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { block, projectRoot, readInput, targetPath } from './hook-io.mjs';
-import { checkChange } from '../../scripts/lib/gates.mjs';
+// Fail closed (installed before anything that can fail): when this file runs as the hook, ANY failure to load
+// hook-io or a library (missing, moved, syntax error) and any crash blocks the call with exit 2. Claude Code
+// treats exit 1 as a non-blocking error, i.e. it would let the call through.
+const MAIN = process.argv[1]?.endsWith('require-approved-design.mjs');
+const refuse = (e) => { process.stderr.write(`BLOCKED (hook error): require-approved-design failed (${e?.message || e}); the call is refused, not allowed.\n`); process.exit(2); };
+if (MAIN) { process.on('uncaughtException', refuse); process.on('unhandledRejection', refuse); }
+let m0, m1, m2, m3;
+try {
+  [m0, m1, m2, m3] = await Promise.all([import('node:fs'), import('node:path'), import('./hook-io.mjs'), import('../../scripts/lib/gates.mjs')]);
+} catch (e) {
+  if (MAIN) refuse(e);
+  throw e;
+}
+const { existsSync, readFileSync } = m0;
+const { join } = m1;
+const { block, projectRoot, readInput, targetPath } = m2;
+const { checkChange } = m3;
 
 export function decide(path, root) {
   if (!path.startsWith('app/src/')) return null;
@@ -25,10 +38,14 @@ export function decide(path, root) {
   return null;
 }
 
-if (process.argv[1]?.endsWith('require-approved-design.mjs')) {
-  const input = readInput();
-  const root = projectRoot();
-  const reason = decide(targetPath(input.tool_input, root), root);
-  if (reason) block(`BLOCKED (design gate): ${reason}`);
-  process.exit(0);
+if (MAIN) {
+  try {
+    const input = readInput();
+    const root = projectRoot();
+    const reason = decide(targetPath(input.tool_input, root), root);
+    if (reason) block(`BLOCKED (design gate): ${reason}`);
+    process.exit(0);
+  } catch (e) {
+    refuse(e);
+  }
 }
