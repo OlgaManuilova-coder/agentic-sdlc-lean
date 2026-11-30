@@ -19,11 +19,11 @@ block what they should. Spec: [docs/v1-spec.md](docs/v1-spec.md) · status: [doc
 
 > **This repository is a reference implementation, not a product.**
 > It is a minimal, working illustration of the framework, published for learning and evaluation. It is
-> intentionally limited (6 of 7 stages, human approval on every design and release, no risk tiers, no
-> security review, no Operate stage, no agent credentials, no audit packs) and is not intended for
+> intentionally limited (Operate watches only the local demo app, human approval on every design and release,
+> no risk tiers, no security review stage, no separate agent credentials, no audit packs) and is not intended for
 > production use as is.
 >
-> **Agentic SDLC Enterprise**, the full implementation, is a **separate, proprietary offering**. It is
+> **Agentic SDLC Enterprise** (the Full edition), the full implementation, is a **separate, proprietary offering**. It is
 > **not open source**, **not contained in this repository**, and **not covered by this repository's
 > Apache 2.0 / CC BY licenses**. It is available only through a commercial engagement (licensing, implementation and
 > support). [Contact me on LinkedIn](https://www.linkedin.com/in/olga-manuylova/).
@@ -57,7 +57,7 @@ block what they should. Spec: [docs/v1-spec.md](docs/v1-spec.md) · status: [doc
 | Review | independent-reviewer | G4 Reviewed | APPROVE from a **fresh-context** reviewer who is not the builder |
 | Verify | verifier | G5 Verified | Every AC has PASS evidence (API + real browser); no rule violations |
 | Release | release-manager | G6 Ready | Complete evidence pack, risk, rollback, **human release decision** |
-| Operate | (Enterprise edition) | G7 Healthy | No new production error signatures from the change |
+| Operate | sre-operator | G7 Healthy | No new error signatures from the change in the watch window (here: the local demo app; production signals in the Enterprise edition) |
 
 **Five maturity levels per stage:** L0 Manual, L1 Assisted, L2 Delegated, L3 Orchestrated,
 L4 Governed autonomy. There is no "fully autonomous" level: if you cannot explain, stop and audit an
@@ -79,12 +79,12 @@ A stage is only as mature as its **weakest** plane. Full text: [docs/framework.m
 | | |
 |---|---|
 | **Framework** | `docs/framework.md`, `docs/assessment.md`, `docs/playbook.md` |
-| **Agents** | 7: an orchestrator plus one per stage (`.claude/agents/`), each written in four layers: rules, domain, technique, constraints |
-| **Commands** | `/sdlc-deliver`, `/sdlc-stage`, `/sdlc-status`, `/sdlc-assess` |
+| **Agents** | 8: an orchestrator plus one per stage (`.claude/agents/`), each written in four layers: rules, domain, technique, constraints |
+| **Commands** | `/sdlc-deliver`, `/sdlc-stage`, `/sdlc-operate`, `/sdlc-status`, `/sdlc-assess` |
 | **Gates as code** | `scripts/lib/gates.mjs`: deterministic checks per stage, unit-tested |
 | **Policy as code** | `sdlc.policy.json`: stage levels, human checkpoints, per-agent write scopes |
-| **Enforcement** | 3 hooks + permissions: no code before an approved design, no weakened tests, no forged approvals, no push to main |
-| **Evidence** | `changes/<ID>/`: six artefacts plus a gate log per change, re-checked in CI |
+| **Enforcement** | 4 hooks + permissions: no code before an approved design, no weakened tests, no forged approvals, no change to the sealed control plane; no push to main or force push |
+| **Evidence** | `changes/<ID>/`: one artefact per stage (seven, with `operate.md`) plus a gate log per change, re-checked in CI |
 | **Demo app** | `app/`: an invoice quote service (AED, 5% UAE VAT) with an API, a web page and tests |
 | **Worked example** | `changes/FEAT-001/`: a complete change that passes G1–G6 under framework v0 (Operate was added in v1) |
 | **Open work** | `backlog/BUG-001.md`: a **real** floating-point rounding defect, ready for you to deliver |
@@ -191,11 +191,11 @@ with a large UI regression, plug it in as Verify. Its GO / NO-GO becomes the G5 
 
 ## Editions
 
-| | **agentic-sdlc-lean** (this repository) | **Agentic SDLC Enterprise** |
+| | **agentic-sdlc-lean** (this repository) | **Agentic SDLC Enterprise** (Full edition) |
 |---|---|---|
 | Purpose | Reference implementation: learn and evaluate the framework | Production implementation for teams and regulated organisations |
 | Availability | Public, open source (Apache 2.0 code, CC BY 4.0 docs) | Proprietary, commercial licence, private |
-| Stages with code-checked gates | 6 (Discover to Release) | 7, including Operate (production monitoring) |
+| Stages with code-checked gates | 7, Operate against the local demo app | 7, Operate on production monitoring signals |
 | Human checkpoints | Fixed: every design and release | Risk-tiered: governed L4 autonomy for low risk, stricter controls for high risk |
 | Risk tier recomputed from the actual change | — | ✓ |
 | Security and threat-model review | — | ✓ |
