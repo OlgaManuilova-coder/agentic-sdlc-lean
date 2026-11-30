@@ -211,7 +211,7 @@ delivery to your organisation.
 
 ## Author
 
-**Olga Manuilova**, Quality Engineering & AI Transformation Leader.
+**Olga Manuilova**, Head of Agentic Quality Engineering & AI-Native SDLC.
 Connect on [LinkedIn](https://www.linkedin.com/in/olga-manuylova/).
 
 ## License
