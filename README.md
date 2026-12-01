@@ -51,13 +51,18 @@ block what they should. Spec: [docs/v1-spec.md](docs/v1-spec.md) · status: [doc
 
 | Stage | Agent | Gate | Passes when |
 |---|---|---|---|
-| Discover | product-analyst | G1 Testable | ACs are Given/When/Then with exact values, each mapped to a business rule; no open questions |
-| Design | solution-architect | G2 Approved | Approach, impact, risks and test strategy, **approved by a human** |
+| Discover | product-analyst | G1 Testable | The **intent** (the outcome the customer needs, in words, versioned) is stated; ACs are Given/When/Then with exact values, each mapped to a business rule; no open questions |
+| Design | solution-architect | G2 Approved | Approach, impact, risks and a test strategy covering every AC; **a human approves the intent, the ACs and the design together**, bound to their exact content |
 | Build | developer | G3 Proven | New tests **failed before** and pass after; no test weakened |
 | Review | independent-reviewer | G4 Reviewed | APPROVE from a **fresh-context** reviewer who is not the builder |
 | Verify | verifier | G5 Verified | Every AC has PASS evidence (API + real browser); no rule violations |
 | Release | release-manager | G6 Ready | Complete evidence pack, risk, rollback, **human release decision** |
 | Operate | sre-operator | G7 Healthy | No new error signatures from the change in the watch window (here: the local demo app; production signals in the Enterprise edition) |
+
+**What "done" means is a human decision.** The intent says what the customer needs; the ACs make it testable; the
+Definition of Done is every AC verified with evidence, gates G1–G6 passed and a human release decision. Agents draft
+the intent and the ACs; a human approves them, and any edit afterwards voids that approval until a human approves
+again. A version number alone is not an intent: G1 fails without a stated outcome.
 
 **Five maturity levels per stage:** L0 Manual, L1 Assisted, L2 Delegated, L3 Orchestrated,
 L4 Governed autonomy. There is no "fully autonomous" level: if you cannot explain, stop and audit an
@@ -115,8 +120,8 @@ floating point puts 20.70 × 0.05 just below the half. In Claude Code:
 /sdlc-deliver BUG-001
 ```
 
-1. **Discover:** the analyst reproduces the bug and writes ACs with exact fils, including rounding boundaries.
-2. **Design:** the architect proposes a fix. **The orchestrator stops** and shows you the approval command.
+1. **Discover:** the analyst reproduces the bug, states the intent (what the customer must get, and why) and writes ACs with exact fils, including rounding boundaries.
+2. **Design:** the architect proposes a fix. **The orchestrator stops** and shows you the approval command. You are approving what "done" means for the customer (the intent and the ACs) and how it will be built.
 3. **You approve, in your own terminal** (agents are blocked from this):
    ```bash
    npm run approve -- BUG-001 design --as olga.manuilova   # a name from sdlc.policy.json "humans"
