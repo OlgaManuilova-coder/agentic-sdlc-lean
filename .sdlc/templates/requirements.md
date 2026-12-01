@@ -5,7 +5,7 @@
 <!-- Quote or summarise the backlog item. Link: backlog/{{ID}}.md -->
 
 ## Intent
-<!-- CR-01. The business outcome in one or two sentences. Bump the version on any material change: it invalidates approvals. -->
+<!-- CR-01. The outcome the customer needs and why, in one or two sentences (G1 fails without it). Acceptance criteria below make it testable; they do not replace it. Bump the version on any material change: it invalidates approvals. -->
 - Intent-version: 1
 
 ## Non-goals

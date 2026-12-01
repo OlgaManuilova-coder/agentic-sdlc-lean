@@ -227,10 +227,18 @@ function checkHumanDecision(stage, ctx, problems) {
   }
 }
 
+/** CR-01: the fewest words an intent statement may have (a business outcome is at least one short sentence). */
+export const INTENT_MIN_WORDS = 6;
+
 /** CR-01/CR-02: intent, non-goals, constraints, data class, sources with trust levels. */
 function checkIntent(s, ctx, p) {
   const intent = s['Intent'] || '';
   if (!/^\d+$/.test(field(intent, 'Intent-version'))) p.push('CR-01: "## Intent" must carry "- Intent-version: <number>"');
+  // The purpose must be stated in words, not only versioned: verification and evidence are judged against it, so a
+  // change whose intended outcome cannot be reconstructed later has nothing to check against.
+  const statement = stripComments(intent).split('\n').filter((l) => !/^-\s*Intent-version:/i.test(l.trim())).join(' ').trim();
+  if (statement.split(/\s+/).filter(Boolean).length < INTENT_MIN_WORDS || isPlaceholder(statement))
+    p.push(`CR-01: "## Intent" must state the business outcome in at least one sentence (${INTENT_MIN_WORDS}+ words, no placeholder), not only its version`);
   const cls = firstWord(s['Change class']);
   if (!CHANGE_CLASSES.includes(cls)) p.push(`"## Change class" must be one of ${CHANGE_CLASSES.join(' | ')} (found "${cls || 'none'}")`);
   const data = firstWord(s['Data classification']);

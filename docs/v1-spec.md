@@ -228,9 +228,25 @@ Make business intent a versioned, machine-traceable artifact rather than an impl
 - A material change to intent after design approval invalidates the approval (CR-08).
 - The release evidence names the intent version implemented.
 
+### Intent, acceptance criteria and Definition of Done
+Three different things, owned differently:
+- **Intent** — the outcome the customer needs and why, stated in words (at least one sentence) with an `Intent-version`.
+  It is what every later check is measured against, so it must be reconstructable after the fact. Agents may draft it;
+  a named human approves it (with the design, CR-08), and any edit afterwards voids that approval.
+- **Acceptance criteria (AC)** — the testable conditions that show the intent is met: Given / When / Then with exact
+  values, each citing a business rule or NEW. They serve the intent; they do not replace it. They are approved with
+  the intent and are bound by the same digest.
+- **Definition of Done** — for a change: every AC verified PASS with evidence (G5), gates G1–G6 PASS, and a human
+  release decision where the policy requires one (G6); in production, Operate HEALTHY (G7). "Done" is never an agent's
+  claim: it is the gate results plus the human decision.
+
 ### Blocking check
-- **Lean:** G1 fails without Intent, Non-goals, Constraints, Data classification and AC IDs. G2 fails if an AC is missing from the test strategy. G5 fails if an AC has no evidence row.
-- **Full:** + `npm run trace` coverage = 100 % for release; approval digest covers requirements, so an intent edit after approval fails G2/G6.
+- **Lean:** G1 fails without Intent (a stated outcome of at least one sentence, not only a version), Non-goals,
+  Constraints, Data classification and AC IDs. G2 fails if an AC is missing from the test strategy; an edit to the
+  intent or the ACs after the human design approval puts G2 in AWAITING_HUMAN until a human re-approves. G5 fails if an
+  AC has no evidence row. Tests: `scripts/unit/intent.test.mjs`.
+- **Full:** + an automated traceability report (`npm run trace`); approval digest covers requirements, so an intent edit
+  after approval fails G2/G6.
 
 ### Lean / Full
 Lean: versioned intent section, AC IDs, AC→test→evidence mapping. Full: automated traceability report and metric, intent-change invalidation.
