@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- CR-01 Intent: G1 now requires the intended outcome stated in words (at least one sentence, no placeholder), not only an `Intent-version`; a change whose purpose cannot be reconstructed later has nothing to verify against. New tests (`scripts/unit/intent.test.mjs`) cover an empty, a placeholder and a too-short intent, and an intent edited after the human approval (AWAITING_HUMAN until re-approved). `docs/v1-spec.md` now defines Intent, acceptance criteria and Definition of Done separately.
 - Hooks fail closed: malformed, empty or non-object input, a non-string path or command, a hook crash, and a hook that cannot load (missing or moved library, syntax error in a hook or in `hook-io.mjs`) now block the call (exit 2) instead of allowing it. Hooks load their helpers with `import()` behind an inline exit-2 handler; `.claude/settings.json` runs each hook as `node <hook> || exit 2`.
 - Settings deny forced and destructive pushes (`--force`, `+ref`, `--mirror`, `--delete`, `:ref`, `--prune`) and pushes to main wherever the flag or refspec sits, not only as the first argument; the main rules no longer catch branch names that merely start with `main` (`maintenance`, `main-x`).
 

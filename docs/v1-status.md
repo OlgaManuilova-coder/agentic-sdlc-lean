@@ -5,7 +5,7 @@ Spec: [docs/v1-spec.md](v1-spec.md) (v1.1). Branch `framework/v1`. Every cross-c
 
 | Req. | Blocking check (what fails, where) | Code | Proven by |
 |---|---|---|---|
-| CR-01 Intent & traceability | G1: Intent (+version), Non-goals, Constraints, Data classification, Sources, Change class; G2: every AC in the test strategy; G5: every AC verified; `npm run trace` | `scripts/lib/gates.mjs`, `scripts/trace.mjs` | S1, S2 |
+| CR-01 Intent & traceability | G1: Intent (a stated outcome + version), Non-goals, Constraints, Data classification, Sources, Change class; G2: every AC in the test strategy; G5: every AC verified; an intent edit after approval awaits a human; `npm run trace` | `scripts/lib/gates.mjs`, `scripts/trace.mjs`, `scripts/unit/intent.test.mjs` | S1, S2 |
 | CR-02 Context & memory | G1: sources with trust; an AC on untrusted sources only fails (stale-rules check: full edition) | `gates.mjs`, `.sdlc/context-sources.json` | S8 |
 | CR-03 Identity, authority, budget | Sign-off needs a human Principal; the design's file budget is enforced at G6 (run ids, revocation, mandate expiry, retry budget: full edition) | `gates.mjs` | S6 |
 | CR-04 Control-plane integrity | Human seal of every control file (policy, settings, hooks, prompts, oracle, scripts, CI), verified on every gate run; G3 fails when the branch touches a control path; hooks block the direct paths; authoritative in CI: `trust:check` + CODEOWNERS | `scripts/lib/integrity.mjs`, `scripts/control-seal.mjs`, `.claude/hooks/protect-control-plane.mjs`, settings deny | S5, S6 |
