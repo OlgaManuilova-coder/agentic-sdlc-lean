@@ -200,8 +200,8 @@ with a large UI regression, plug it in as Verify. Its GO / NO-GO becomes the G5 
 |---|---|---|
 | Purpose | Reference implementation: learn and evaluate the framework | Production implementation for teams and regulated organisations |
 | Availability | Public, open source (Apache 2.0 code, CC BY 4.0 docs) | Proprietary, commercial licence, private |
-| Stages with code-checked gates | 7, Operate against the local demo app | 7, Operate on production monitoring signals |
-| Human checkpoints | Fixed: every design and release | Risk-tiered: governed L4 autonomy for low risk, stricter controls for high risk |
+| Stages with code-checked gates | 7, Operate against the local demo app | 7, Operate built for production signals (demonstrated on the demo app) |
+| Human checkpoints | Fixed: every design and release (the design approval covers the intent and the ACs) | The intent approved by a human at every tier; design and release risk-tiered: governed L4 autonomy for low risk, stricter controls for high risk |
 | Risk tier recomputed from the actual change | — | ✓ |
 | Security and threat-model review | — | ✓ |
 | Separate agent identities, verified in CI | — | ✓ |
