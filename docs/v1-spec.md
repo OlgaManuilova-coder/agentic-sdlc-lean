@@ -3,14 +3,14 @@
 **Author / Framework Owner:** Olga Manuilova  
 **Prepared:** 24 November 2026  
 **Status:** Working specification for Agentic SDLC v1 freeze — **v1.1** (25 November 2026)  
-**Purpose:** Consolidate the current Agentic SDLC architecture, external research validation, gap analysis, cross-cutting requirements, Lean vs Full scope, and required worked scenarios into one implementation-ready specification.
+**Purpose:** Consolidate the current Agentic SDLC architecture, external research validation, gap analysis, cross-cutting requirements and required worked scenarios into one implementation-ready specification.
 
 ## Changes in v1.1 (25 November 2026)
 
 1. **Twelve cross-cutting requirements consolidated into ten** (§5.0): Autonomy Budget joins Authority (CR-03), Dependency Resilience joins Provenance (CR-06), Security joins Independent Verification (CR-07). Nothing is dropped.
 2. **Every requirement ends with a "Blocking check"**: the deterministic check that fails, and in which gate. This enforces §11 ("no decorative governance") inside the specification itself.
 3. **New CR-10 Understanding**: the reviewer explains the change in their own words; G4 fails without it or when it copies the builder.
-4. S12 names the **UAE Personal Data Protection Law (PDPL)** as an example regulated overlay.
+4. Scenario scope of the lean edition clarified.
 5. §13: every source is cited by its exact page and date (verified 25 November 2026).
 6. Implementation status: [§15](#15-implementation-status-v11).
 
@@ -34,7 +34,7 @@ There is intentionally no “full autonomy” level. An agent that cannot be exp
 
 `Identity → Authority → Enforcement → Evidence`
 
-External research across agent runtimes, enterprise SDLC tooling, security guidance, banking/FinTech controls, and practitioner discussions broadly validates these boundaries. The main gaps are not missing lifecycle stages but missing **cross-cutting requirements** that must apply across the seven stages.
+External research across agent runtimes, enterprise SDLC tooling, security guidance and practitioner discussions broadly validates these boundaries. The main gaps are not missing lifecycle stages but missing **cross-cutting requirements** that must apply across the seven stages.
 
 The most important additions for v1 are:
 
@@ -50,7 +50,7 @@ The most important additions for v1 are:
 9. **Recovery, Replay & Containment** — consequential actions need idempotency, retry limits, rollback semantics, approval expiry, and safe recovery.
 10. **Supply-Chain / Dependency Assurance** — models, prompts, skills, plugins, MCP servers, providers, data sources, cloud dependencies, and fallbacks form an agentic supply chain that must be auditable and testable.
 
-The framework also needs **worked scenarios**, not only a happy-path feature delivery. At minimum, Lean should demonstrate standard feature delivery, bugfix, hotfix, rollback, rejected release, and authority/control violation. Full should add provider/tool failure, stale context, approval expiry, partial failure/retry, security-review failure, and regulated/sensitive-data scenarios.
+The framework also needs **worked scenarios**, not only a happy-path feature delivery. At minimum, Lean should demonstrate standard feature delivery, bugfix, hotfix, rollback, rejected release, and authority/control violation.
 
 The desired final product is not “an AI coding workflow.” It is a **governed delivery system that can prove why an agent was allowed to act, what constrained it, what evidence supports the result, and how the organization recovers when the result is wrong.**
 
@@ -93,18 +93,13 @@ The desired final product is not “an AI coding workflow.” It is a **governed
 
 ### 2.4 Existing implementation strengths
 
-The existing Lean and Full implementations already provide a strong baseline:
+The lean implementation already provides a strong baseline:
 
 - deterministic gates as code;
 - policy-as-code for stage maturity, human approvals, and write permissions;
 - hooks that block code changes before design approval and prevent test weakening;
 - independent review in a clean context;
-- risk-based paths in Full;
-- security review for high-risk changes;
-- separate agent authorship / commit identity in Full;
-- evidence packages and governance audit capability;
-- metrics for first-pass gate success, evidence completeness, autonomous change share, delivery time, and escaped defects;
-- a practical UAE invoice demo with VAT, API, web UI, tests, and intentionally seeded defects.
+- a practical UAE invoice demo with VAT, API, web UI and tests.
 
 The research therefore extends the existing architecture rather than replacing it.
 
@@ -136,20 +131,6 @@ Enterprise development tooling is beginning to separate agent identity from huma
 Agentic security guidance increasingly treats context poisoning, memory manipulation, tool/plugin compromise, and external agent/tool dependencies as distinct attack surfaces.
 
 **Implication:** context, skills, prompts, plugins, MCP servers, and models belong in the SDLC evidence and supply-chain model.
-
-### 3.4 Banking / FinTech direction: identity is not enough
-
-Financial-services initiatives increasingly distinguish:
-
-- agent identity;
-- represented principal;
-- mandate;
-- current authority;
-- institution-side acceptance controls;
-- transaction/action evidence;
-- human decision boundaries.
-
-**Implication:** the framework’s `Authority` plane should explicitly include delegation, mandate, expiry/revocation, and per-action acceptance rather than only static permissions.
 
 ### 3.5 Practitioner pain signals from Reddit
 
@@ -245,11 +226,9 @@ Three different things, owned differently:
   Constraints, Data classification and AC IDs. G2 fails if an AC is missing from the test strategy; an edit to the
   intent or the ACs after the human design approval puts G2 in AWAITING_HUMAN until a human re-approves. G5 fails if an
   AC has no evidence row. Tests: `scripts/unit/intent.test.mjs`.
-- **Full:** + an automated traceability report (`npm run trace`); approval digest covers requirements, so an intent edit
-  after approval fails G2/G6.
 
-### Lean / Full
-Lean: versioned intent section, AC IDs, AC→test→evidence mapping. Full: automated traceability report and metric, intent-change invalidation.
+### Lean
+Lean: versioned intent section, AC IDs, AC→test→evidence mapping.
 
 ---
 
@@ -268,10 +247,9 @@ Treat context as an execution dependency whose quality directly affects agent de
 
 ### Blocking check
 - **Lean:** G1 fails without a `Sources` section; an AC justified only by an untrusted source fails G1.
-- **Full:** G6 fails when the business rules changed after G1 (`Rules-version` mismatch): stale context must be re-validated (S8).
 
-### Lean / Full
-Lean: source hierarchy, versioned instructions, context budget, clean-context reviewer. Full: provenance record, stale-context check, poisoning tests, memory-write controls.
+### Lean
+Lean: source hierarchy, versioned instructions, context budget, clean-context reviewer.
 
 ---
 
@@ -290,10 +268,9 @@ Prove who acted, on whose behalf, under what mandate, with what current authorit
 
 ### Blocking check
 - **Lean:** sign-offs name a `Principal` listed as a human; G2 fails without an `Autonomy budget`; G6 fails when changed files exceed the tier/budget limit.
-- **Full:** sign-offs carry a `Run` id; G-checks fail for a revoked run or agent (`.sdlc/revocations.json`) and after the mandate's expiry; G3 fails when the retry budget is exhausted without a human escalation.
 
-### Lean / Full
-Lean: named agent + principal, stage permissions, simple budget. Full: run identities, revocation and expiry, retry budget enforcement, budget override workflow, cost metrics.
+### Lean
+Lean: named agent + principal, stage permissions, simple budget.
 
 ---
 
@@ -313,7 +290,6 @@ Agent modifies a gate; weakens a test threshold; disables a hook; edits an appro
 
 ### Blocking check
 - **Lean:** every gate fails while the control seal does not match; G3 fails when a product change lists a control-plane path; hooks block direct writes; negative tests for all five paths.
-- **Full:** + control-change workflow (class `control` forces human design and release approval and a security review).
 
 ---
 
@@ -330,7 +306,6 @@ For every material tool: `identity → trust level → read scope → write scop
 
 ### Blocking check
 - **Lean:** `policy:lint` fails when a configured MCP server or allowed tool is missing from the inventory; a sign-off that lists a tool not allowed for its stage fails that stage's gate.
-- **Full:** + alternate-path negative tests (the same control-plane asset is protected through Edit/Write and through the shell).
 
 ---
 
@@ -346,7 +321,6 @@ Make every consequential delivery reproducible and auditable, and treat models, 
 
 ### Blocking check
 - **Lean:** G6 fails without a manifest, or when an artefact changed after the manifest was generated.
-- **Full:** + `npm run exposure` answers version queries; G6 fails when a dependency the change used has no fallback or an untested one (`.sdlc/dependencies.json`).
 
 ---
 
@@ -364,7 +338,6 @@ Acceptance is not another opinion from the system and assumptions that produced 
 
 ### Blocking check
 - **Lean:** G4 fails if the reviewer is the builder; G3 fails without a passing automated security scan.
-- **Full:** + G5 fails with fewer than two independent verification paths for standard/high tier; G4 fails without a PASS security review for high tier and for every control change.
 
 ---
 
@@ -381,7 +354,6 @@ Prevent "human in the loop" from becoming ceremonial approval. **Human involveme
 
 ### Blocking check
 - **Lean:** the approval records a digest of the approved artefacts; G2/G6 fail when the content changed after approval.
-- **Full:** + G2/G6 fail after the approval's expiry (policy TTL per stage); approval workload metric per human.
 
 ---
 
@@ -398,7 +370,6 @@ Retry budget; idempotency and duplicate suppression; partial-completion state; a
 
 ### Blocking check
 - **Lean:** a hotfix needs a human release approval whatever its tier and a follow-up change that exists in the backlog (G6); a degraded release needs a rollback record with verification evidence and an incident (G7).
-- **Full:** + idempotent external effects (a replayed request does not duplicate the effect) proven by a test; retry budget (CR-03).
 
 ---
 
@@ -413,7 +384,7 @@ Prevent understanding debt: code that passes every gate and that no human or rev
 - For high risk, a human can ask the reviewer to explain before release; unanswered questions block release.
 
 ### Blocking check
-- **Lean and Full:** G4 fails without an `Explanation` section of meaningful length, or when it repeats sentences from build.md verbatim.
+- **Lean:** G4 fails without an `Explanation` section of meaningful length, or when it repeats sentences from build.md verbatim.
 
 ---
 
@@ -594,8 +565,6 @@ Demonstrate urgent delivery without abandoning governance.
 ### Lean
 Required in simplified form.
 
-### Full
-Production-grade implementation.
 
 ---
 
@@ -671,173 +640,21 @@ Demonstrate enforcement rather than documentation.
 ### Lean
 Required with at least one example.
 
-### Full
-Multiple authority/control violations.
 
 ---
 
-## Scenario S7 — Provider / Tool Failure
+## Further scenarios (full edition)
 
-### Purpose
-Demonstrate resilience to upstream agent/tool dependencies.
-
-### Examples
-
-- model provider unavailable;
-- MCP tool returns stale/wrong result;
-- API partially succeeds;
-- evidence store unavailable.
-
-### Must demonstrate
-
-- degradation detection;
-- retry budget;
-- fallback or safe stop;
-- no duplicate side effects;
-- evidence of what happened.
-
-### Full
-Required.
+The full edition adds further worked scenarios, S7–S12 (provider and tool failure, stale context, approval expiry,
+partial failure and replay, security-review failure, sensitive data and a regulated overlay). They are not part of
+this reference.
 
 ---
 
-## Scenario S8 — Stale or Poisoned Context
+# 8. Scope of this edition
 
-### Purpose
-Demonstrate context integrity controls.
-
-### Example
-
-An obsolete requirement or malicious/untrusted context suggests behavior that conflicts with the current authoritative source.
-
-### Must demonstrate
-
-- source priority;
-- stale/conflicting context detection;
-- refusal/escalation instead of silent acceptance;
-- evidence of which source won and why.
-
-### Full
-Required.
-
----
-
-## Scenario S9 — Approval Expires Before Execution
-
-### Purpose
-Demonstrate that human approval is state-bound, not permanent.
-
-### Flow
-
-`Approval → Delay/State Change → Execution Attempt → Approval Invalidated → Re-approval or Block`
-
-### Must demonstrate
-
-- expiry rule;
-- changed conditions invalidate approval;
-- no execution using stale approval;
-- evidence of re-approval or block.
-
-### Full
-Required.
-
----
-
-## Scenario S10 — Partial Failure + Retry / Replay
-
-### Purpose
-Demonstrate idempotency and safe recovery.
-
-### Example
-
-Tool call creates an external record but response is lost; agent considers retrying.
-
-### Must demonstrate
-
-- external-effect detection;
-- duplicate suppression/idempotency;
-- retry budget;
-- clean recovery state;
-- evidence that action occurred once.
-
-### Full
-Required.
-
----
-
-## Scenario S11 — Security Review Failure
-
-### Purpose
-Demonstrate that security can block an otherwise functionally correct change.
-
-### Must demonstrate
-
-- functional tests pass;
-- security reviewer finds a material issue;
-- G4/G6 blocks release;
-- remediation;
-- re-review and evidence update.
-
-### Full
-Required for high-risk path.
-
----
-
-## Scenario S12 — Sensitive Data / Regulated Overlay
-
-### Purpose
-Demonstrate how Agentic SDLC applies to a consequential regulated workflow.
-
-### Example
-
-Agent operates on customer/financial/sensitive data and proposes or executes a material action.
-
-### Must demonstrate
-
-- data classification;
-- least necessary access;
-- masked/tokenized data where appropriate;
-- principal/mandate/current authority;
-- human boundary for material consequence;
-- evidence that does not itself leak sensitive data;
-- revocation/containment path.
-
-### Full / FinTech overlay
-Recommended. Example regulation for the UAE market: the Personal Data Protection Law (Federal Decree-Law No. 45 of 2021); for a financial workflow, the relevant central-bank requirements. The overlay maps them onto data classification (CR-01), least access (CR-03, CR-05) and evidence without leakage (CR-06).
-
----
-
-# 8. Lean vs Full Scope Matrix
-
-| Capability | Lean | Full / Enterprise |
-|---|---|---|
-| Seven stages / G1–G7 | Full concept | Full implementation |
-| Maturity L0–L4 | Self-assessment | Enforced risk/maturity policy |
-| Intent lineage | Basic/versioned | Automated traceability and change invalidation |
-| Agent identity | Named/recorded | Service identity + principal/delegation evidence |
-| Authority | Stage policy | Dynamic task/risk/current-state authority |
-| Control-plane integrity | Protected paths + simple negative test | Separate workflow + comprehensive negative tests |
-| Context integrity | Source hierarchy + clean review | Provenance, stale detection, poisoning tests, memory controls |
-| MCP/tool boundary | Inventory + allow/deny | Enforced scopes, alternate-path tests, revocation/failure handling |
-| Execution provenance | Basic manifest | Machine-readable complete manifest + exposure queries |
-| Independent verification | Clean reviewer + deterministic gates | Multiple verification paths + adversarial/workflow evals |
-| Human approval quality | Explicit scoped approval | Risk-based approval, expiry, invalidation, workload metrics |
-| Recovery/replay | Rollback + retry limit | Idempotency, partial-failure recovery, stop/resume |
-| Autonomy budget | Basic limits | Enforced dynamic budget + override workflow |
-| Security verification | Minimal automated | Independent security reviewer for high risk |
-| Provider resilience | Documented dependency/fallback | Dependency graph + common-failure tests |
-| Standard feature scenario | Yes | Yes |
-| Bugfix | Yes | Yes |
-| Hotfix | Simplified | Production-grade |
-| Rollback | Yes | Production-grade |
-| Rejected release | Yes | Yes |
-| Authority violation | At least one | Multiple scenarios |
-| Provider/tool failure | Optional | Required |
-| Stale context | Optional | Required |
-| Approval expiry | Optional | Required |
-| Partial failure/replay | Optional | Required |
-| Security failure | Optional | Required for high risk |
-| Sensitive-data overlay | No | Optional vertical / FinTech |
+This document specifies the lean edition. The full edition (commercial) adds risk-based autonomy, security review
+and audit evidence; its specification is not published.
 
 ---
 
@@ -880,24 +697,6 @@ Recommended. Example regulation for the UAE market: the Personal Data Protection
 - [ ] At least one live end-to-end agent run for each critical control path.
 - [ ] Negative tests prove controls block violations, not only allow good paths.
 - [ ] Independent reviewer verifies the framework implementation itself.
-
----
-
-## P1 — Full / Enterprise after core v1
-
-- [ ] S7 Provider/Tool Failure.
-- [ ] S8 Stale/Poisoned Context.
-- [ ] S9 Approval Expiry.
-- [ ] S10 Partial Failure + Retry/Replay.
-- [ ] S11 Security Review Failure.
-- [ ] S12 Sensitive Data / FinTech Overlay.
-- [ ] Machine-readable dependency graph.
-- [ ] Retrospective exposure queries by model/policy/tool version.
-- [ ] Dynamic autonomy budget.
-- [ ] Approval workload / fatigue metrics.
-- [ ] Context poisoning test library.
-- [ ] Tool alternate-path access tests.
-- [ ] Evidence restoration test after degraded mode.
 
 ---
 
@@ -970,18 +769,6 @@ Used to validate design direction around guardrails, approvals, agent identity, 
 - **OWASP GenAI Security Project — Top 10 for Agentic Applications (9 December 2025):** https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/
 
 **Claim boundary:** these sources support the direction and specific published controls. They do not establish a universal mandatory Agentic SDLC standard.
-
-## B. Financial-services / regulated-system sources
-
-Used to validate stronger authority, mandate, evidence, dependency, resilience, and human-boundary requirements.
-
-- **Monetary Authority of Singapore — Safeguards for Agentic Finance at Runtime (SAFR) white paper, 3 July 2026:** governance checkpoints between every agent decision and its execution, so that no agentic action is executed without being declared, authorised and assessed; agent identity verified against a registry. https://www.mas.gov.sg/news/media-releases/2026/mas-partners-industry-to-develop-safeguards-for-ai-agents-in-finance
-- **MAS — "Know your agent" protocol (Singapore FinTech Festival keynote, November 2026):** a common protocol so that financial institutions can verify whether an AI agent acts with the customer's authorisation and within its mandate. Reported e.g. by https://fintechnews.sg/?p=141929
-- **BNY and Microsoft — first agentic negotiation of a U.S. Treasury trade (17 November 2026):** AI agents negotiated within preset limits under BNY's Agentic Negotiation Protocol; human traders reviewed and approved the terms; agents do not execute the trade. https://www.bny.com/corporate/global/en/about-us/newsroom/press-release/bny-and-microsoft-complete-first-agentic-negotiation-of-a-us-treasury-trade.html
-- **European Central Bank — "The rise of artificial intelligence: benefits and risks for financial stability" (Financial Stability Review, May 2024):** concentrated AI suppliers can increase operational and cyber risk and market concentration. https://www.ecb.europa.eu/press/financial-stability-publications/fsr/special/html/ecb.fsrart202405_02~58c3ce5246.en.html
-- **European Banking Authority — Rising application of AI in EU banking and payments (25 September 2025):** reliance on third parties, data governance and human oversight among the main challenges. https://www.eba.europa.eu/sites/default/files/2025-09/146b3558-d026-47bf-a872-f05e93ed30d2/Rising%20application%20of%20AI%20in%20EU%20banking%20and%20payments%20sector.pdf
-
-**Claim boundary:** sandbox/pilot/regulatory analysis is evidence of emerging control requirements and architecture patterns, not proof of universal production effectiveness.
 
 ## C. Reddit practitioner evidence
 
