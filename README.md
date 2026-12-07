@@ -88,7 +88,7 @@ A stage is only as mature as its **weakest** plane. Full text: [docs/framework.m
 | **Commands** | `/sdlc-deliver`, `/sdlc-stage`, `/sdlc-operate`, `/sdlc-status`, `/sdlc-assess` |
 | **Gates as code** | `scripts/lib/gates.mjs`: deterministic checks per stage, unit-tested |
 | **Policy as code** | `sdlc.policy.json`: stage levels, human checkpoints, per-agent write scopes |
-| **Enforcement** | 4 hooks + permissions: no code before an approved design, no weakened tests, no forged approvals, no change to the sealed control plane; no push to main or force push |
+| **Enforcement** | 4 hooks + permissions: no code before an approved design, no weakened tests, no agent edits of recorded approvals through its tools, no change to the sealed control plane; no push to main or force push |
 | **Evidence** | `changes/<ID>/`: one artefact per stage (seven, with `operate.md`) plus a gate log per change, re-checked in CI |
 | **Demo app** | `app/`: an invoice quote service (AED, 5% UAE VAT) with an API, a web page and tests |
 | **Worked example** | `changes/FEAT-001/`: a complete change that passes G1–G6 under framework v0 (Operate was added in v1) |
