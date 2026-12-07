@@ -37,7 +37,18 @@ to PASS (below). So the framework has two layers:
 | Layer | What it does | Can an agent defeat it? |
 |---|---|---|
 | **Local** (gates, hooks, settings) | Fast feedback and defence in depth: blocks the obvious paths before any effect | A determined agent with shell access can, so it is **not** the authority |
-| **Trust anchor** (code host + CI) | Protected `main`; required review by CODEOWNERS for the control plane and every change record; `npm run trust:check` in CI verifies against the base branch that controls, the seal and human decisions were changed only in human commits, and that gate history is append-only; gates take changed files from the git diff, not from the agent's own list | Only by compromising a human's account; signed commits (`trust.requireSignedHumanCommits`) close the remaining gap of a forged author email |
+| **Trust anchor** (code host + CI) | Protected `main`; required review by CODEOWNERS for the control plane and every change record; `npm run trust:check` in CI verifies against the base branch that controls, the seal and human decisions were changed only in human commits, and that gate history is append-only; gates take changed files from the git diff, not from the agent's own list | By anyone, or anything, that can commit or merge with a human's credentials or that sets a commit's author fields: `trust:check` attributes a commit to a human by its author address (and, if `trust.requireSignedHumanCommits` is on, a valid signature). That is attribution, not proof that a person took the decision. See "What a human decision proves" below |
+
+**What a human decision proves.** A decision recorded by a human commit, or by a workflow run under the owner's
+account, shows which account or address recorded it. It does not, by itself, show that a person took it:
+- commit author fields are written by whoever makes the commit;
+- an agent that works with the owner's own credentials acts under the same account, so the code host cannot tell
+  the two apart;
+- required signatures help only when the signing key is out of the agents' reach.
+
+Treat the trust anchor as reliable detection of changes made under other identities, and as attribution, not as
+authentication of a person. Separate credentials for agents, server-side branch protection and signing keys that
+agents cannot use are what turn attribution into authentication.
 
 **A human must turn the anchor on in GitHub:** branch protection on `main` with "Require a pull request",
 "Require review from Code Owners" and the `ci` check required. Without it, the seal and approvals are only as

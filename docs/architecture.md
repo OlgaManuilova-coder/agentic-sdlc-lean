@@ -25,7 +25,7 @@ flowchart LR
 |---|---|---|
 | Identity | `.claude/agents/*.md`, `## Sign-off` in every artefact | One named agent per stage; the gate checks that the right agent signed |
 | Authority | `sdlc.policy.json` | Stage levels, human-approval stages, per-agent write scopes, enforcement switches |
-| Enforcement | `.claude/hooks/*.mjs`, `.claude/settings.json` | Code locked before an approved design; tests cannot be weakened; approvals cannot be forged; no push to main, no merge, no policy edits |
+| Enforcement | `.claude/hooks/*.mjs`, `.claude/settings.json` | Code locked before an approved design; tests cannot be weakened; agents cannot edit recorded approvals through their tools; no push to main, no merge, no policy edits |
 | Evidence | `changes/<ID>/` | Six artefacts plus `gates.json` per change; CI re-checks every change |
 
 ## Flow of one change
